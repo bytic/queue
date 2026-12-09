@@ -15,23 +15,24 @@
     }
   ],
   "require": {
-    "php": "^7.2|^8.0",
+    "php": "^8.1",
     "ext-json": "*",
     "bytic/utility": "^1.0",
+    "bytic/container": "^0.9|^1.0|^2.0",
+    "bytic/config": "^0.9|^1.0",
+    "bytic/console": "^0.9|^1.0",
     "enqueue/enqueue": "^0.9|^0.10",
     "enqueue/sqs": "^0.9|^0.10",
     "enqueue/snsqs": "^0.9|^0.10",
     "enqueue/fs": "^0.9|^0.10",
     "queue-interop/queue-interop": "^0.8",
     "queue-interop/amqp-interop": "^0.8",
-    "symfony/config": "^4.0|^5.0|^6.0"
+    "symfony/config": "^6.4 || ^7.0 || ^8.0",
+    "symfony/console": "^6.4 || ^7.0 || ^8.0"
   },
   "require-dev": {
     "bytic/phpqatools": "^1.0",
     "enqueue/null": "^0.9|^0.10",
-    "bytic/container": "^0.9|^1.0|^2.0",
-    "bytic/console": "^0.9|^1.0",
-    "bytic/config": "^0.9|^1.0",
     "bytic/orm": "^0.9|^1.0"
   },
   "autoload": {
@@ -48,14 +49,20 @@
       "ByTIC\\Queue\\Tests\\Fixtures\\": "tests/fixtures"
     }
   },
-  "prefer-stable": true,
-  "minimum-stability": "dev",
   "config": {
+    "sort-packages": true,
     "allow-plugins": {
       "phpstan/extension-installer": true,
       "ergebnis/composer-normalize": true,
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "bytic/phpqatools": true
     }
+  },
+  "scripts": {
+    "test": "@php vendor/bin/phpunit",
+    "check": [
+      "@composer validate --strict",
+      "@test"
+    ]
   }
 }
