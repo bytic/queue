@@ -30,7 +30,7 @@ class ConsumeCommand extends Command
     use QueueConsumerOptionsCommandTrait;
     use ChooseLoggerCommandTrait;
 
-    protected function configure()
+    protected function configure() : void
     {
         parent::configure();
         $this->setName('queue:consume');
