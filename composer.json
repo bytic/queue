@@ -40,6 +40,8 @@
   "suggest": {
     "symfony/messenger": "To send jobs through Symfony Messenger (driver \"messenger\")"
   },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
   "autoload": {
     "psr-4": {
       "ByTIC\\Queue\\": "src"
