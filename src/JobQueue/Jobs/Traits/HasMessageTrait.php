@@ -20,7 +20,16 @@ trait HasMessageTrait
      */
     public static function fromMessage(InteropMessage $message)
     {
-        $payload = json_decode($message->getBody(), true);
+        return static::fromPayload((string) $message->getBody());
+    }
+
+    /**
+     * @param string $body What createPayload() returned
+     * @return static
+     */
+    public static function fromPayload(string $body)
+    {
+        $payload = json_decode($body, true);
 
         $callable = unserialize($payload['command']);
         $job = new static($callable);
@@ -60,7 +69,7 @@ trait HasMessageTrait
     protected function createPayloadArguments(): string
     {
         $arguments = [];
-        foreach ($this->arguments as $key => $argument) {
+        foreach ($this->getArguments() as $key => $argument) {
             $arguments[$key] = $argument;
         }
         return serialize($arguments);

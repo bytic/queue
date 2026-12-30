@@ -26,6 +26,13 @@ return [
             'prefix' => env('SQS_PREFIX', 'https://sqs.us-east-1.amazonaws.com/your-account-id'),
             'queue' => env('SQS_QUEUE', 'your-queue-name'),
             'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
-        ]
+        ],
+
+        // Symfony Messenger. Leave "dsn" out to use the bus of framework.messenger.
+        // 'messenger' => [
+        //     'driver' => 'messenger',
+        //     'dsn' => env('MESSENGER_TRANSPORT_DSN'),
+        //     'retries' => 3,
+        // ],
     ]
 ];
