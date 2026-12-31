@@ -6,6 +6,7 @@ use ByTIC\Console\Command;
 use ByTIC\Queue\Connections\Connection;
 use ByTIC\Queue\Consumption\DelegatePreProcessor;
 use ByTIC\Queue\JobQueue\Worker;
+use ByTIC\Queue\Messenger\MessengerConnection;
 use Enqueue\ArrayProcessorRegistry;
 use Enqueue\Consumption\ChainExtension;
 use Enqueue\Consumption\Extension\ExitStatusExtension;
@@ -68,6 +69,9 @@ class ConsumeCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $connection = $this->getConnection($input);
+        if ($connection instanceof MessengerConnection) {
+            return $this->consumeMessenger($connection, $input, $output);
+        }
 
         $consumer = $this->getQueueConsumer($connection);
         $this->setQueueConsumerOptions($consumer, $input);
@@ -88,6 +92,37 @@ class ConsumeCommand extends Command
         return $exitStatusExtension->getExitStatus() ?? 0;
     }
 
+    private function consumeMessenger(
+        MessengerConnection $connection,
+        InputInterface $input,
+        OutputInterface $output
+    ): int {
+        $queues = $this->determineQueues($input);
+        $messenger = $connection->getMessenger();
+        if ($messenger === null) {
+            $output->writeln(sprintf(
+                '<error>These queues belong to framework.messenger. Run "messenger:consume %s" instead.</error>',
+                implode(' ', $queues)
+            ));
+
+            return 1;
+        }
+
+        $limits = [
+            'messages' => (int) $input->getOption('message-limit'),
+            'memory' => (int) $input->getOption('memory-limit') * 1024 * 1024,
+        ];
+        if ($input->getOption('time-limit')) {
+            $limits['seconds'] = max(1, (new \DateTime($input->getOption('time-limit')))->getTimestamp() - time());
+        }
+        if ($input->getOption('receive-timeout')) {
+            $limits['sleep'] = (int) $input->getOption('receive-timeout') * 1000;
+        }
+        $messenger->consume($queues, $output, $limits);
+
+        return 0;
+    }
+
     /**
      * @param InputInterface $input
      * @return array
@@ -104,8 +139,8 @@ class ConsumeCommand extends Command
      */
     protected function getConnection(InputInterface $input)
     {
-        $connectionName = $input->hasArgument('connection')
-            ? $input->getArgument('connection')
+        $connectionName = $input->hasOption('connection')
+            ? $input->getOption('connection')
             : null;
         return queue($connectionName);
     }

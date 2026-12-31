@@ -18,6 +18,7 @@
   <testsuites>
     <testsuite name="ByTIC Framework Test Suite">
       <directory>./tests/src</directory>
+      <exclude>./tests/src/AbstractTest.php</exclude>
     </testsuite>
   </testsuites>
 

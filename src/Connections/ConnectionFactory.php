@@ -2,6 +2,7 @@
 
 namespace ByTIC\Queue\Connections;
 
+use ByTIC\Queue\Messenger\MessengerConnection;
 use Interop\Queue\Context;
 use Nip\Config\Config;
 
@@ -17,6 +18,11 @@ class ConnectionFactory
      */
     public static function build($config)
     {
+        $settings = $config instanceof Config ? $config->toArray() : $config;
+        if (is_array($settings) && ($settings['driver'] ?? null) === 'messenger') {
+            return MessengerConnection::fromConfig($settings);
+        }
+
         $config = static::createConfiguration($config);
         $factory = (new \Enqueue\ConnectionFactoryFactory())->create($config);
         $context = $factory->createContext();
